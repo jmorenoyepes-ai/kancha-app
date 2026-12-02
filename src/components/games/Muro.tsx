@@ -262,7 +262,7 @@ const st = StyleSheet.create({
   striker: { position: "absolute", left: 0, top: 0 },
   score: { position: "absolute", left: 16, flexDirection: "row", alignItems: "baseline" },
   msgWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  msg: { fontFamily: F.displayBlack, fontSize: 60, textTransform: "uppercase", textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 12 },
+  msg: { fontFamily: F.displayBlack, fontSize: 60, lineHeight: 70, paddingTop: 6, textTransform: "uppercase", textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 12 },
   startWrap: { ...StyleSheet.absoluteFill, justifyContent: "flex-end", padding: S.md, paddingBottom: S.xl * 1.5, backgroundColor: "rgba(4,8,6,0.45)" },
   startCard: { backgroundColor: C.night2, borderRadius: R.lg, padding: S.lg, borderWidth: 1, borderColor: C.line },
 });

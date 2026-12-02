@@ -1,13 +1,16 @@
 import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
 import { router, useLocalSearchParams } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
+import Animated, { FadeInDown, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import CartButton from "@/components/CartButton";
 import { Button, Chip, Display, ErrorView, Eyebrow, Loading, PressableScale, T } from "@/components/ui";
 import { getProduct } from "@/lib/api";
 import { useFetch } from "@/lib/useFetch";
+import { useCart } from "@/lib/cart";
+import { JERSEY_SLUG } from "@/lib/design";
 import { formatCOP } from "@/lib/format";
 import { C, F, R, S } from "@/theme";
 
@@ -16,6 +19,8 @@ export default function Producto() {
   const insets = useSafeAreaInsets();
   const { data, error, loading, reload: load } = useFetch(slug, () => getProduct(slug));
   const [pick, setPick] = useState<{ slug: string; size: string } | null>(null);
+  const [added, setAdded] = useState<string | null>(null); // slug del último agregado (se reinicia al cambiar de color)
+  const cart = useCart();
 
   if (error) return <ErrorView message={error} onRetry={load} />;
   if (!data || loading) return <Loading />;
@@ -27,14 +32,24 @@ export default function Producto() {
 
   const rating = p.reviews.length ? p.reviews.reduce((a, r) => a + r.rating, 0) / p.reviews.length : 0;
   const soldOut = p.sizes.every((s) => !s.inStock);
+  const isJersey = p.slug === JERSEY_SLUG;
+
+  function addToCart() {
+    if (!size) return;
+    cart.add({ productId: p.id, slug: p.slug, name: p.name, image: p.image, color: p.color?.name ?? p.subtitle, size, price: p.price });
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setAdded(p.slug);
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: C.night }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 }}>
         <View style={[st.media, { paddingTop: insets.top + 40 }]}>
-          <Image source={p.image} style={{ width: "100%", aspectRatio: 1 }} contentFit="contain" transition={200} />
+          <Animated.View entering={ZoomIn.duration(320)}>
+            <Image source={p.image} style={{ width: "100%", aspectRatio: 1 }} contentFit="contain" transition={200} />
+          </Animated.View>
         </View>
-        <View style={st.pad}>
+        <Animated.View entering={FadeInDown.delay(80).duration(300)} style={st.pad}>
           <Eyebrow>
             {p.line} · {p.subtitle}
           </Eyebrow>
@@ -107,15 +122,21 @@ export default function Producto() {
               ))}
             </View>
           )}
-        </View>
+        </Animated.View>
       </ScrollView>
+      <CartButton style={{ position: "absolute", right: 16, top: insets.top + 6 }} />
 
       <View style={[st.bar, { paddingBottom: insets.bottom + S.md }]}>
-        <Button
-          label={soldOut ? "Agotado" : size ? `Comprar talla ${size}` : "Elige una talla"}
-          disabled={soldOut || !size}
-          onPress={() => WebBrowser.openBrowserAsync(`${p.url}?talla=${encodeURIComponent(size ?? "")}`)}
-        />
+        {isJersey ? (
+          <Button label="Personalizar camiseta" onPress={() => router.push("/personaliza")} />
+        ) : added === p.slug ? (
+          <Animated.View entering={ZoomIn.duration(200)} style={{ flexDirection: "row", gap: S.sm }}>
+            <Button label="Ver carrito" style={{ flex: 1 }} onPress={() => router.push("/carrito")} />
+            <Button label="+1" kind="ghost" onPress={addToCart} disabled={!size} />
+          </Animated.View>
+        ) : (
+          <Button label={soldOut ? "Agotado" : size ? `Agregar talla ${size} al carrito` : "Elige una talla"} disabled={soldOut || !size} onPress={addToCart} />
+        )}
       </View>
     </View>
   );

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from "react-native";
-import Animated, { cubicBezier } from "react-native-reanimated";
+import Animated, { cubicBezier, useReducedMotion } from "react-native-reanimated";
 import { C, F, R, S } from "@/theme";
 
 const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
@@ -12,7 +12,8 @@ export function T({ style, ...p }: TextProps) {
 }
 /** Titular con la tipografía de la marca (Big Shoulders, mayúsculas) */
 export function Display({ style, size = 40, ...p }: TextProps & { size?: number }) {
-  return <Text {...p} style={[st.display, { fontSize: size, lineHeight: size * 0.95 }, style]} />;
+  // interlineado mayor que la letra: con menos, Android recorta la parte de arriba (tildes, ¡, Ñ)
+  return <Text {...p} style={[st.display, { fontSize: size, lineHeight: Math.round(size * 1.12), includeFontPadding: false }, style]} />;
 }
 export function Eyebrow({ style, ...p }: TextProps) {
   return <Text {...p} style={[st.eyebrow, style]} />;
@@ -108,3 +109,21 @@ const st = StyleSheet.create({
   chipLabel: { fontFamily: F.semibold, color: C.chalk, fontSize: 14 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.night },
 });
+
+/**
+ * Bloque de carga con un pulso suave (animación CSS de Reanimated en el hilo de interfaz).
+ * Con "reducir movimiento" queda quieto.
+ */
+const PULSE = { from: { opacity: 0.55 }, to: { opacity: 1 } };
+export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
+  const reduced = useReducedMotion();
+  return (
+    <Animated.View
+      style={[
+        { backgroundColor: C.night2, borderRadius: R.md },
+        style,
+        reduced ? null : { animationName: PULSE, animationDuration: "900ms", animationIterationCount: "infinite", animationDirection: "alternate", animationTimingFunction: "ease-in-out" },
+      ]}
+    />
+  );
+}

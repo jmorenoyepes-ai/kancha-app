@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import CartButton from "@/components/CartButton";
 import ProductCard from "@/components/ProductCard";
-import { Chip, Display, ErrorView, T } from "@/components/ui";
+import { Chip, Display, ErrorView, Skeleton, T } from "@/components/ui";
 import { getCategories, getProducts, type Product } from "@/lib/api";
 import { useFetch } from "@/lib/useFetch";
 import { C, F, R, S } from "@/theme";
@@ -50,7 +51,10 @@ export default function Tienda() {
   return (
     <View style={{ flex: 1, backgroundColor: C.night, paddingTop: insets.top + S.md }}>
       <View style={{ paddingHorizontal: S.md }}>
-        <Display size={44}>Tienda</Display>
+        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+          <Display size={44}>Tienda</Display>
+          <CartButton />
+        </View>
         <TextInput
           value={q}
           onChangeText={setQ}
@@ -83,8 +87,22 @@ export default function Tienda() {
           onEndReachedThreshold={0.6}
           onEndReached={loadMore}
           ListHeaderComponent={<T style={{ color: C.mute, fontSize: 13 }}>{loading && items.length === 0 ? "Cargando…" : `${total} productos`}</T>}
-          ListEmptyComponent={!loading ? <T style={{ color: C.chalk2, textAlign: "center", marginTop: S.xl }}>No encontramos productos con esa búsqueda.</T> : undefined}
-          ListFooterComponent={loading ? <ActivityIndicator color={C.chalk} style={{ marginTop: S.md }} /> : undefined}
+          ListEmptyComponent={
+            !loading ? (
+              <T style={{ color: C.chalk2, textAlign: "center", marginTop: S.xl }}>No encontramos productos con esa búsqueda.</T>
+            ) : (
+              // mientras carga, la forma de la cuadrícula (sin saltos cuando llegan los productos)
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: S.md }}>
+                {[0, 1, 2, 3].map((i) => (
+                  <View key={i} style={{ width: colW }}>
+                    <Skeleton style={{ aspectRatio: 1 }} />
+                    <Skeleton style={{ height: 14, width: "75%", marginTop: 10, borderRadius: 6 }} />
+                  </View>
+                ))}
+              </View>
+            )
+          }
+          ListFooterComponent={loading && items.length > 0 ? <ActivityIndicator color={C.chalk} style={{ marginTop: S.md }} /> : undefined}
           keyboardDismissMode="on-drag"
         />
       )}

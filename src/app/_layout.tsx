@@ -6,6 +6,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AuthProvider } from "@/lib/auth";
+import { CartProvider } from "@/lib/cart";
 import { C, F } from "@/theme";
 
 SplashScreen.preventAutoHideAsync();
@@ -23,6 +24,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: C.night }}>
       <ThemeProvider value={theme}>
         <AuthProvider>
+          <CartProvider>
           <StatusBar style="light" />
           <Stack
             screenOptions={{
@@ -37,7 +39,12 @@ export default function RootLayout() {
             <Stack.Screen name="producto/[slug]" options={{ title: "", headerTransparent: true }} />
             {/* los juegos ocupan toda la pantalla; sin gesto de volver para no salir sin querer al arrastrar */}
             <Stack.Screen name="juego/[id]" options={{ headerShown: false, gestureEnabled: false, animation: "fade" }} />
+            <Stack.Screen name="personaliza" options={{ headerShown: false }} />
+            <Stack.Screen name="carrito" options={{ title: "Carrito" }} />
+            <Stack.Screen name="checkout" options={{ title: "Pagar" }} />
+            <Stack.Screen name="pedido/[number]" options={{ headerShown: false, gestureEnabled: false, animation: "fade" }} />
           </Stack>
+          </CartProvider>
         </AuthProvider>
       </ThemeProvider>
     </GestureHandlerRootView>

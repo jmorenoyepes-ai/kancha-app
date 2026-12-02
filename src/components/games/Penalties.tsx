@@ -393,6 +393,6 @@ const st = StyleSheet.create({
   powerWrap: { position: "absolute", right: 16, width: 16, height: 170, borderRadius: 8, borderWidth: 1, borderColor: "rgba(242,232,213,0.3)", backgroundColor: "rgba(7,16,11,0.6)", overflow: "hidden" },
   redLine: { position: "absolute", left: 0, right: 0, height: 2, backgroundColor: "#c0392b" },
   msgWrap: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  msg: { fontFamily: F.displayBlack, fontSize: 64, textTransform: "uppercase", textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 12 },
+  msg: { fontFamily: F.displayBlack, fontSize: 64, lineHeight: 74, paddingTop: 6, textTransform: "uppercase", textShadowColor: "rgba(0,0,0,0.6)", textShadowRadius: 12 },
   help: { position: "absolute", left: 16, right: 16 },
 });

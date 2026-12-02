@@ -44,6 +44,8 @@ let authToken: string | null = null;
 export const setApiToken = (t: string | null) => {
   authToken = t;
 };
+/** Token de la sesión actual (para abrir los juegos 3D de la web con la misma cuenta) */
+export const getApiToken = () => authToken;
 
 /** Petición a la web: nunca lanza errores crudos de red, siempre un mensaje legible */
 export async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
@@ -74,3 +76,28 @@ export const getProducts = (q: { category?: string; q?: string; featured?: boole
 export const getProduct = (slug: string) => api<ProductDetail>(`/api/v1/products/${encodeURIComponent(slug)}`);
 export const getCategories = () => api<{ categories: Category[] }>(`/api/v1/categories`);
 export const getGames = () => api<{ games: Game[] }>(`/api/v1/games`);
+
+// ---- compra ----
+export type JerseyDesign = {
+  base: string;
+  secondary: string;
+  accent: string;
+  pattern: "solid" | "stripes" | "hoops" | "sash" | "halves" | "pinstripe" | "chevron" | "fade";
+  collar: "v" | "round" | "polo";
+  sleeves: "short" | "long";
+  numberStyle: "modern" | "classic" | "outline";
+  retro: boolean;
+  name: string;
+  number: string;
+};
+export type CheckoutItem = { productId: string; size: string; qty: number; custom?: { name?: string; number?: string; design?: JerseyDesign } };
+export type Customer = { email: string; name: string; phone: string; document: string; address: string; city: string; department: string; notes?: string };
+export type Payment =
+  | { method: "cod" }
+  | { method: "nequi"; phone: string }
+  | { method: "pse"; bank: string; personType: "natural" | "juridica" }
+  | { method: "card"; number: string; holder: string; exp: string; cvc: string; installments: number };
+
+export const checkCoupon = (code: string, subtotal: number) => api<{ ok: true; code: string; discount: number; label: string }>("/api/coupon", { body: { code, subtotal } });
+export const checkout = (body: { items: CheckoutItem[]; customer: Customer; payment: Payment; coupon?: string }) =>
+  api<{ ok: true; number: string; id: string; stickers: string[] }>("/api/checkout", { body });
