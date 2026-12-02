@@ -28,15 +28,15 @@ src/theme.ts          colores y tipografías de la marca
 ## Juegos
 
 - **Juego 3D (por defecto):** la app abre el juego de la web (mismo estadio, arquero, modelos y sonidos) en un WebView,
-  a pantalla completa y con la sesión de la app (). La web avisa a la app cada gol, atajada y el
+  a pantalla completa y con la sesión de la app (`/api/v1/embed`). La web avisa a la app cada gol, atajada y el
   resultado para vibrar y actualizar los cupones.
-- **Versión ligera:** los mismos juegos en 2D nativo (), con las mismas reglas, para celulares lentos.
+- **Versión ligera:** los mismos juegos en 2D nativo (`src/components/games`), con las mismas reglas, para celulares lentos.
 
 ## Compras
 
-- **Personalizador:** la camiseta 3D de la web () arriba y los controles nativos abajo; mismos colores,
+- **Personalizador:** la camiseta 3D de la web (`/embed/camiseta`) arriba y los controles nativos abajo; mismos colores,
   patrones, cuellos, nombre y número que la web.
-- **Carrito** guardado en el celular y **pago** con contraentrega, Nequi, PSE o tarjeta contra .
+- **Carrito** guardado en el celular y **pago** con contraentrega, Nequi, PSE o tarjeta contra `/api/checkout`.
 
 ## Calidad
 
