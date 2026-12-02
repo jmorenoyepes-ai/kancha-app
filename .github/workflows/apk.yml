@@ -1,0 +1,68 @@
+# Compila el APK de Android en los servidores de GitHub (sin cuenta de Expo ni Android Studio).
+# Se ejecuta al subir una etiqueta de versión (v1.0.0, v1.1.0…) y publica el APK como "release" del repositorio.
+# También se puede lanzar a mano desde la pestaña Actions; en ese caso el APK queda como artefacto descargable.
+name: Generar APK
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar tipos y linter
+        run: |
+          npm run typecheck
+          npm run lint
+
+      - name: Generar el proyecto nativo de Android
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Compilar APK
+        working-directory: android
+        # solo celulares reales (ARM): el APK pesa casi la mitad que con los cuatro tipos de procesador
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Nombrar el APK
+        run: |
+          VERSION=$(node -p "require('./app.json').expo.version")
+          mkdir -p salida
+          cp android/app/build/outputs/apk/release/app-release.apk "salida/kancha-$VERSION.apk"
+          ls -la salida
+
+      - name: Guardar como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: kancha-apk
+          path: salida/*.apk
+
+      - name: Publicar release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: KANCHA ${{ github.ref_name }}
+          body: |
+            APK de la app KANCHA para Android.
+            Descárgalo en el celular, ábrelo y permite "instalar apps de origen desconocido" si te lo pide.
+          files: salida/*.apk

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { FlatList, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ProductCard from "@/components/ProductCard";
+import UpdateBanner from "@/components/UpdateBanner";
 import { Button, Display, ErrorView, Eyebrow, PressableScale, T } from "@/components/ui";
 import { getProducts } from "@/lib/api";
 import { useFetch } from "@/lib/useFetch";
@@ -22,6 +23,7 @@ export default function Home() {
       contentContainerStyle={{ paddingTop: insets.top + S.lg, paddingBottom: S.xl * 2 }}
       refreshControl={<RefreshControl refreshing={refreshing} tintColor={C.chalk} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}
     >
+      <UpdateBanner />
       <View style={st.pad}>
         <Display size={28} style={{ letterSpacing: 1 }}>KANCHA</Display>
         <Eyebrow style={{ marginTop: S.xl }}>Hecho para la cancha</Eyebrow>
