@@ -1,16 +1,16 @@
-import * as WebBrowser from "expo-web-browser";
+import { router } from "expo-router";
 import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Display, Eyebrow, T } from "@/components/ui";
-import { API_BASE, getGames } from "@/lib/api";
+import { getGames } from "@/lib/api";
 import { useFetch } from "@/lib/useFetch";
 import { GAMES, type GameId } from "@/lib/games";
 import { C, F, R, S } from "@/theme";
 
 const HOW: Record<GameId, string> = {
-  penaltis: "Apunta con el dedo, mantén presionado para cargar y suelta. El arquero aprende hacia dónde pateas.",
-  portero: "Mueve los guantes con el dedo y ataja los remates. Cada tiro llega más rápido y con más efecto.",
+  penaltis: "Toca y mantén para apuntar y cargar; suelta para patear. El arquero aprende hacia dónde pateas.",
+  portero: "Arrastra el dedo para mover los guantes y ataja los remates. Cada tiro llega más rápido y con más efecto.",
 };
 
 export default function Juegos() {
@@ -40,8 +40,7 @@ export default function Juegos() {
               {GAMES[k].title}
             </Display>
             <T style={{ color: C.chalk2, marginTop: S.sm }}>{HOW[k]}</T>
-            {/* el juego dentro de la app llega en la siguiente versión; mientras tanto se abre el de la web */}
-            <Button label="Jugar" style={{ marginTop: S.lg }} onPress={() => WebBrowser.openBrowserAsync(`${API_BASE}/juegos/${k}`)} />
+            <Button label="Jugar" style={{ marginTop: S.lg }} onPress={() => router.push({ pathname: "/juego/[id]", params: { id: k } })} />
             {board.length > 0 && (
               <View style={{ marginTop: S.lg }}>
                 <T style={st.label}>Mejores de la semana</T>

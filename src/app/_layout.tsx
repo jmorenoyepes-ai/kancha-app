@@ -35,6 +35,8 @@ export default function RootLayout() {
           >
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="producto/[slug]" options={{ title: "", headerTransparent: true }} />
+            {/* los juegos ocupan toda la pantalla; sin gesto de volver para no salir sin querer al arrastrar */}
+            <Stack.Screen name="juego/[id]" options={{ headerShown: false, gestureEnabled: false, animation: "fade" }} />
           </Stack>
         </AuthProvider>
       </ThemeProvider>

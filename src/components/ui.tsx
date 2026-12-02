@@ -4,6 +4,8 @@ import Animated, { cubicBezier } from "react-native-reanimated";
 import { C, F, R, S } from "@/theme";
 
 const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
+// transición CSS de Reanimated: el cambio de escala al tocar se anima solo, en el hilo de interfaz
+const PRESS = { transitionProperty: "transform", transitionDuration: 120, transitionTimingFunction: EASE_OUT } as const;
 
 export function T({ style, ...p }: TextProps) {
   return <Text {...p} style={[st.body, style]} />;
@@ -36,13 +38,7 @@ export function PressableScale({ style, children, ...p }: Omit<PressableProps, "
       pressRetentionOffset={{ top: 12, bottom: 12, left: 12, right: 12 }}
     >
       <Animated.View
-        style={{
-          ...StyleSheet.flatten(style),
-          transform: [{ scale: down ? 0.97 : 1 }],
-          transitionProperty: "transform",
-          transitionDuration: 120,
-          transitionTimingFunction: EASE_OUT,
-        }}
+        style={[style, PRESS, { transform: [{ scale: down ? 0.97 : 1 }] }]}
       >
         {children}
       </Animated.View>

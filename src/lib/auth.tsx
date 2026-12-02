@@ -1,4 +1,4 @@
-import * as SecureStore from "expo-secure-store";
+import { tokenStore } from "@/lib/tokenStore";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api, setApiToken, type Me } from "./api";
 
@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (e) {
       // token vencido o inválido: se cierra la sesión
       if ((e as { status?: number }).status === 401) {
-        await SecureStore.deleteItemAsync(KEY);
+        await tokenStore.remove(KEY);
         setApiToken(null);
         setMe(null);
       }
@@ -33,7 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      const t = await SecureStore.getItemAsync(KEY);
+      const t = await tokenStore.get(KEY);
       if (t) {
         setApiToken(t);
         await refresh();
@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = useCallback(
     async (email: string, password: string) => {
       const r = await api<{ token: string }>("/api/v1/auth/token", { body: { email, password } });
-      await SecureStore.setItemAsync(KEY, r.token);
+      await tokenStore.set(KEY, r.token);
       setApiToken(r.token);
       await refresh();
     },
@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    await SecureStore.deleteItemAsync(KEY);
+    await tokenStore.remove(KEY);
     setApiToken(null);
     setMe(null);
   }, []);
