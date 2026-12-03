@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,7 +21,17 @@ const METHODS: { id: Method; label: string; hint: string }[] = [
   { id: "card", label: "Tarjeta", hint: "Crédito o débito, hasta 36 cuotas." },
 ];
 
+// sin sesión no se puede pagar: el pedido debe quedar en una cuenta
 export default function Checkout() {
+  const { me, ready } = useAuth();
+  useEffect(() => {
+    if (ready && !me) router.replace({ pathname: "/ingresar", params: { volver: "checkout" } });
+  }, [ready, me]);
+  if (!me) return <View style={{ flex: 1, backgroundColor: C.night }} />;
+  return <CheckoutForm />;
+}
+
+function CheckoutForm() {
   const insets = useSafeAreaInsets();
   const cart = useCart();
   const { me, refresh } = useAuth();

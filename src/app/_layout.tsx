@@ -42,6 +42,7 @@ export default function RootLayout() {
             <Stack.Screen name="personaliza" options={{ headerShown: false }} />
             <Stack.Screen name="carrito" options={{ title: "Carrito" }} />
             <Stack.Screen name="checkout" options={{ title: "Pagar" }} />
+            <Stack.Screen name="ingresar" options={{ title: "Tu cuenta", presentation: "modal" }} />
             <Stack.Screen name="pedido/[number]" options={{ headerShown: false, gestureEnabled: false, animation: "fade" }} />
           </Stack>
           </CartProvider>

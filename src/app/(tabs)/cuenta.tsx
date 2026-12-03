@@ -1,10 +1,8 @@
-import * as Haptics from "expo-haptics";
-import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AuthForm } from "@/components/AuthForm";
 import { Button, Display, Eyebrow, Loading, T } from "@/components/ui";
-import { API_BASE } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatCOP, formatDate } from "@/lib/format";
 import { C, F, R, S } from "@/theme";
@@ -19,37 +17,10 @@ export default function Cuenta() {
 
 function Login() {
   const insets = useSafeAreaInsets();
-  const { login } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  async function submit() {
-    setBusy(true);
-    setError("");
-    try {
-      await login(email.trim(), password);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } catch (e) {
-      setError((e as Error).message);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.night }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + S.xl, padding: S.md, gap: S.md }} keyboardShouldPersistTaps="handled">
-        <Eyebrow>Tu cuenta KANCHA</Eyebrow>
-        <Display size={48}>Ingresa para guardar tus cupones</Display>
-        <T style={{ color: C.chalk2 }}>Es la misma cuenta de la web: tus pedidos y cupones aparecen en los dos lados.</T>
-        <TextInput style={st.input} value={email} onChangeText={setEmail} placeholder="Correo" placeholderTextColor={C.mute} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" accessibilityLabel="Correo" />
-        <TextInput style={st.input} value={password} onChangeText={setPassword} placeholder="Contraseña" placeholderTextColor={C.mute} secureTextEntry autoComplete="password" textContentType="password" onSubmitEditing={submit} accessibilityLabel="Contraseña" />
-        {error ? <T style={{ color: C.danger }}>{error}</T> : null}
-        <Button label="Ingresar" onPress={submit} loading={busy} disabled={!email || !password} />
-        <Button label="Crear cuenta en la web" kind="ghost" onPress={() => WebBrowser.openBrowserAsync(`${API_BASE}/cuenta/registro`)} />
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + S.xl, padding: S.md, paddingBottom: S.xl * 2 }} keyboardShouldPersistTaps="handled">
+        <AuthForm />
       </ScrollView>
     </KeyboardAvoidingView>
   );
