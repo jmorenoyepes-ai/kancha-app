@@ -1,9 +1,9 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import GameArt from "@/components/GameArt";
 import { Button, Display, Eyebrow, PressableScale, T } from "@/components/ui";
 import { getGames } from "@/lib/api";
 import { GAMES, goalText, HAS_LIGHT, type GameId } from "@/lib/games";
@@ -15,7 +15,6 @@ const HOW: Record<GameId, string> = {
   portero: "Arrastra el dedo para mover los guantes. Cada remate llega más rápido y con más efecto.",
   tanda: "Elige fácil, medio, difícil o imposible. Una moneda decide quién empieza; pateas y atajas por turnos, cinco cada uno y muerte súbita si empatan.",
 };
-const ART: Record<GameId, number> = { penaltis: require("@/../assets/games/balon.png"), portero: require("@/../assets/games/guante-palma.png"), tanda: require("@/../assets/games/balon.png") };
 
 export default function Juegos() {
   const insets = useSafeAreaInsets();
@@ -45,7 +44,7 @@ export default function Juegos() {
                   {GAMES[k].title}
                 </Display>
               </View>
-              <Image source={ART[k]} style={{ width: 92, height: 92 }} contentFit="contain" />
+              <GameArt id={k} size={92} />
             </View>
             <View style={{ padding: S.lg, paddingTop: S.md }}>
               <View style={st.prize}>

@@ -62,7 +62,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: KANCHA ${{ github.ref_name }}
-          body: |
-            APK de la app KANCHA para Android.
-            Descárgalo en el celular, ábrelo y permite "instalar apps de origen desconocido" si te lo pide.
+          # las novedades de cada versión se escriben en NOVEDADES.md antes de subir la etiqueta
+          body_path: NOVEDADES.md
           files: salida/*.apk

@@ -2,7 +2,7 @@
 export const GAMES = {
   penaltis: { title: "Racha de penaltis", goal: 5, percent: 10, minMsPerUnit: 1100, unit: "goles seguidos" },
   portero: { title: "El muro", goal: 15, percent: 12, minMsPerUnit: 700, unit: "atajadas" },
-  tanda: { title: "Tanda de penales", goal: 2, percent: 8, minMsPerUnit: 5000, unit: "puntos" },
+  tanda: { title: "Tanda de penales", goal: 2, percent: 8, minMsPerUnit: 5000, unit: "puntos", max: 5 },
 } as const;
 export type GameId = keyof typeof GAMES;
 

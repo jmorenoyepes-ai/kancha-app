@@ -5,6 +5,7 @@ import { FlatList, RefreshControl, ScrollView, StyleSheet, useWindowDimensions, 
 import Animated, { FadeIn, FadeInDown, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CartButton from "@/components/CartButton";
+import GameArt from "@/components/GameArt";
 import ProductCard from "@/components/ProductCard";
 import UpdateBanner from "@/components/UpdateBanner";
 import { Button, Display, ErrorView, Eyebrow, PressableScale, Skeleton, T } from "@/components/ui";
@@ -14,7 +15,6 @@ import { GAMES, goalText, type GameId } from "@/lib/games";
 import { useFetch } from "@/lib/useFetch";
 import { C, F, R, S } from "@/theme";
 
-const ART: Record<GameId, number> = { penaltis: require("@/../assets/games/balon.png"), portero: require("@/../assets/games/guante-palma.png"), tanda: require("@/../assets/games/balon.png") };
 // entrada del inicio: el titular primero y lo demás lo sigue con pasos cada vez más cortos (se ve una vez al abrir)
 const enter = (i: number) => FadeInDown.delay([0, 70, 130, 180, 220][i] ?? 240).duration(420);
 
@@ -43,16 +43,20 @@ export default function Home() {
         <UpdateBanner />
 
         <View style={[st.pad, { marginTop: S.lg }]}>
+          {/* la marca gigante y tenue detrás del titular, como en la web */}
+          <T aria-hidden accessible={false} numberOfLines={1} adjustsFontSizeToFit style={st.ghost}>
+            KANCHA
+          </T>
           <Animated.View entering={reduced ? undefined : enter(0)}>
-            <Eyebrow>Tienda oficial · Envíos a toda Colombia</Eyebrow>
+            <Eyebrow>Diseñado en Medellín</Eyebrow>
           </Animated.View>
           <Animated.View entering={reduced ? undefined : enter(1)}>
-            <Display size={46} style={{ marginTop: S.sm }}>
-              Equipamiento de fútbol diseñado en Medellín
+            <Display size={40} style={{ marginTop: S.sm }}>
+              Equipamiento de fútbol
             </Display>
           </Animated.View>
           <Animated.View entering={reduced ? undefined : enter(2)}>
-            <T style={[st.muted, { marginTop: S.sm, fontSize: 16, lineHeight: 24 }]}>Camisetas, guayos y balones de marca propia. Personaliza tu camiseta y gana cupones de descuento en nuestros juegos.</T>
+            <T style={[st.muted, { marginTop: S.sm, fontSize: 15, lineHeight: 22 }]}>Camisetas, guayos y balones de marca propia. Envío a toda Colombia.</T>
           </Animated.View>
           <Animated.View entering={reduced ? undefined : enter(3)} style={{ flexDirection: "row", gap: S.sm, marginTop: S.lg }}>
             <Button label="Ver la tienda" onPress={() => router.navigate("/tienda")} />
@@ -115,7 +119,7 @@ export default function Home() {
         <View style={[st.pad, { gap: S.md }]}>
           {(Object.keys(GAMES) as GameId[]).map((k) => (
             <PressableScale key={k} style={st.game} onPress={() => router.push({ pathname: "/juego/[id]", params: { id: k } })} accessibilityRole="button" accessibilityLabel={`Jugar ${GAMES[k].title}`}>
-              <Image source={ART[k]} style={{ width: 64, height: 64 }} contentFit="contain" />
+              <GameArt id={k} size={64} />
               <View style={{ flex: 1 }}>
                 <T style={{ fontFamily: F.display, fontSize: 24, lineHeight: 28, textTransform: "uppercase" }}>{GAMES[k].title}</T>
                 <T style={st.muted}>{goalText(k)}</T>
@@ -131,6 +135,7 @@ export default function Home() {
 
 const st = StyleSheet.create({
   pad: { paddingHorizontal: S.md },
+  ghost: { position: "absolute", left: S.md, right: S.md, top: -S.md, fontFamily: F.displayBlack, fontSize: 120, lineHeight: 130, color: "rgba(242,232,213,0.05)", textAlign: "center" },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   muted: { color: C.chalk2 },
   sectionHead: { marginTop: S.xl * 1.5, marginBottom: S.md, flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
