@@ -13,7 +13,7 @@ import { C, F, R, S } from "@/theme";
 const HOW: Record<GameId, string> = {
   penaltis: "Apunta, carga la potencia y suelta. El arquero aprende hacia dónde pateas: no repitas la esquina.",
   portero: "Arrastra el dedo para mover los guantes. Cada remate llega más rápido y con más efecto.",
-  tanda: "Elige fácil, medio o difícil. Una moneda decide quién empieza; pateas y atajas por turnos, cinco cada uno y muerte súbita si empatan.",
+  tanda: "Elige fácil, medio, difícil o imposible. Una moneda decide quién empieza; pateas y atajas por turnos, cinco cada uno y muerte súbita si empatan.",
 };
 const ART: Record<GameId, number> = { penaltis: require("@/../assets/games/balon.png"), portero: require("@/../assets/games/guante-palma.png"), tanda: require("@/../assets/games/balon.png") };
 

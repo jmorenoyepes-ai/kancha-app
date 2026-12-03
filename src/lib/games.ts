@@ -7,7 +7,7 @@ export const GAMES = {
 export type GameId = keyof typeof GAMES;
 
 /** Meta de cada juego en palabras (la tanda se gana por dificultad, no por cantidad) */
-export const goalText = (k: GameId) => (k === "tanda" ? "Gana en medio o difícil" : `${GAMES[k].goal} ${GAMES[k].unit}`);
+export const goalText = (k: GameId) => (k === "tanda" ? "Gana en medio o más" : `${GAMES[k].goal} ${GAMES[k].unit}`);
 /** Juegos con versión ligera nativa (2D) para celulares lentos */
 export const HAS_LIGHT: GameId[] = ["penaltis", "portero"];
 
