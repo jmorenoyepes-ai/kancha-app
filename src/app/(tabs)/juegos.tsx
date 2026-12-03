@@ -6,15 +6,16 @@ import Animated, { FadeInDown, useReducedMotion } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Display, Eyebrow, PressableScale, T } from "@/components/ui";
 import { getGames } from "@/lib/api";
-import { GAMES, type GameId } from "@/lib/games";
+import { GAMES, goalText, HAS_LIGHT, type GameId } from "@/lib/games";
 import { useFetch } from "@/lib/useFetch";
 import { C, F, R, S } from "@/theme";
 
 const HOW: Record<GameId, string> = {
   penaltis: "Apunta, carga la potencia y suelta. El arquero aprende hacia dónde pateas: no repitas la esquina.",
   portero: "Arrastra el dedo para mover los guantes. Cada remate llega más rápido y con más efecto.",
+  tanda: "Elige fácil, medio o difícil. Una moneda decide quién empieza; pateas y atajas por turnos, cinco cada uno y muerte súbita si empatan.",
 };
-const ART: Record<GameId, number> = { penaltis: require("@/../assets/games/balon.png"), portero: require("@/../assets/games/guante-palma.png") };
+const ART: Record<GameId, number> = { penaltis: require("@/../assets/games/balon.png"), portero: require("@/../assets/games/guante-palma.png"), tanda: require("@/../assets/games/balon.png") };
 
 export default function Juegos() {
   const insets = useSafeAreaInsets();
@@ -39,9 +40,7 @@ export default function Juegos() {
           <Animated.View key={k} entering={reduced ? undefined : FadeInDown.delay(i * 80).duration(380)} style={st.card}>
             <View style={st.hero}>
               <View style={{ flex: 1 }}>
-                <Eyebrow>
-                  {GAMES[k].goal} {GAMES[k].unit}
-                </Eyebrow>
+                <Eyebrow>{goalText(k)}</Eyebrow>
                 <Display size={36} style={{ marginTop: S.xs }}>
                   {GAMES[k].title}
                 </Display>
@@ -55,9 +54,11 @@ export default function Juegos() {
               </View>
               <T style={{ color: C.chalk2, marginTop: S.md }}>{HOW[k]}</T>
               <Button label="Jugar en 3D" style={{ marginTop: S.lg }} onPress={() => router.push({ pathname: "/juego/[id]", params: { id: k } })} />
-              <PressableScale onPress={() => router.push({ pathname: "/juego/[id]", params: { id: k, modo: "ligero" } })} style={{ alignSelf: "center", padding: S.sm, marginTop: 4 }}>
-                <T style={{ color: C.mute, fontSize: 13, textDecorationLine: "underline" }}>Versión ligera (celulares lentos)</T>
-              </PressableScale>
+              {HAS_LIGHT.includes(k) && (
+                <PressableScale onPress={() => router.push({ pathname: "/juego/[id]", params: { id: k, modo: "ligero" } })} style={{ alignSelf: "center", padding: S.sm, marginTop: 4 }}>
+                  <T style={{ color: C.mute, fontSize: 13, textDecorationLine: "underline" }}>Versión ligera (celulares lentos)</T>
+                </PressableScale>
+              )}
               {board.length > 0 && (
                 <View style={{ marginTop: S.md }}>
                   <T style={st.label}>Mejores de la semana</T>

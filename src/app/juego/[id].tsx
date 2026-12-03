@@ -9,7 +9,9 @@ import WebGame from "@/components/games/WebGame";
  */
 export default function Juego() {
   const { id, modo } = useLocalSearchParams<{ id: string; modo?: string }>();
-  if (id !== "penaltis" && id !== "portero") return <Redirect href="/juegos" />;
+  if (id !== "penaltis" && id !== "portero" && id !== "tanda") return <Redirect href="/juegos" />;
+  // la tanda solo existe en 3D (no tiene versión ligera)
+  if (id === "tanda") return <WebGame game={id} />;
   if (modo === "ligero") return id === "penaltis" ? <Penalties /> : <Muro />;
   return <WebGame game={id} onLight={() => router.setParams({ modo: "ligero" })} />;
 }

@@ -28,7 +28,7 @@ const HAPTIC: Record<string, () => void> = {
  * El juego 3D de la web (mismo código, modelos y sonidos) dentro de la app.
  * Se abre por /api/v1/embed con el token de la sesión, así el cupón queda en la cuenta.
  */
-export default function WebGame({ game, onLight }: { game: GameId; onLight: () => void }) {
+export default function WebGame({ game, onLight }: { game: GameId; onLight?: () => void }) {
   const insets = useSafeAreaInsets();
   const { refresh } = useAuth();
   const [loading, setLoading] = useState(true);
@@ -59,8 +59,10 @@ export default function WebGame({ game, onLight }: { game: GameId; onLight: () =
         <Display size={36} style={{ textAlign: "center" }}>
           Sin conexión
         </Display>
-        <T style={{ color: C.chalk2, textAlign: "center", marginTop: S.sm }}>El juego 3D necesita internet. Puedes jugar la versión ligera mientras tanto (sin cupón).</T>
-        <Button label="Jugar versión ligera" style={{ marginTop: S.lg, alignSelf: "stretch" }} onPress={onLight} />
+        <T style={{ color: C.chalk2, textAlign: "center", marginTop: S.sm }}>
+          {onLight ? "El juego 3D necesita internet. Puedes jugar la versión ligera mientras tanto (sin cupón)." : "Este juego necesita internet. Revisa tu conexión y vuelve a intentar."}
+        </T>
+        {onLight && <Button label="Jugar versión ligera" style={{ marginTop: S.lg, alignSelf: "stretch" }} onPress={onLight} />}
         <Button label="Reintentar" kind="ghost" style={{ marginTop: S.sm, alignSelf: "stretch" }} onPress={() => setFailed(false)} />
       </View>
     );

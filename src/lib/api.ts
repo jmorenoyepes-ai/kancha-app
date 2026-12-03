@@ -29,7 +29,7 @@ export type ProductDetail = Product & {
   reviews: Review[];
 };
 export type Category = { id: string; label: string; sport: string };
-export type Game = { id: "penaltis" | "portero"; title: string; goal: number; percent: number; minMsPerUnit: number; unit: string; leaderboard: { alias: string; score: number }[] };
+export type Game = { id: "penaltis" | "portero" | "tanda"; title: string; goal: number; percent: number; minMsPerUnit: number; unit: string; leaderboard: { alias: string; score: number }[] };
 export type Coupon = { code: string; percent: number | null; amount: number | null; source: string | null; expiresAt: string | null };
 export type Order = { number: string; total: number; status: string; createdAt: string };
 export type Me = { id: string; name: string; email: string; city: string | null; coupons: Coupon[]; orders: Order[] };

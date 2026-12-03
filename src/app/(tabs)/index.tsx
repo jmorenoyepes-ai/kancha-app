@@ -10,11 +10,11 @@ import UpdateBanner from "@/components/UpdateBanner";
 import { Button, Display, ErrorView, Eyebrow, PressableScale, Skeleton, T } from "@/components/ui";
 import { getProduct, getProducts } from "@/lib/api";
 import { JERSEY_SLUG } from "@/lib/design";
-import { GAMES, type GameId } from "@/lib/games";
+import { GAMES, goalText, type GameId } from "@/lib/games";
 import { useFetch } from "@/lib/useFetch";
 import { C, F, R, S } from "@/theme";
 
-const ART: Record<GameId, number> = { penaltis: require("@/../assets/games/balon.png"), portero: require("@/../assets/games/guante-palma.png") };
+const ART: Record<GameId, number> = { penaltis: require("@/../assets/games/balon.png"), portero: require("@/../assets/games/guante-palma.png"), tanda: require("@/../assets/games/balon.png") };
 // entrada del inicio: el titular primero y lo demás lo sigue con pasos cada vez más cortos (se ve una vez al abrir)
 const enter = (i: number) => FadeInDown.delay([0, 70, 130, 180, 220][i] ?? 240).duration(420);
 
@@ -118,9 +118,7 @@ export default function Home() {
               <Image source={ART[k]} style={{ width: 64, height: 64 }} contentFit="contain" />
               <View style={{ flex: 1 }}>
                 <T style={{ fontFamily: F.display, fontSize: 24, lineHeight: 28, textTransform: "uppercase" }}>{GAMES[k].title}</T>
-                <T style={st.muted}>
-                  {GAMES[k].goal} {GAMES[k].unit}
-                </T>
+                <T style={st.muted}>{goalText(k)}</T>
               </View>
               <T style={st.percent}>{GAMES[k].percent}%</T>
             </PressableScale>
