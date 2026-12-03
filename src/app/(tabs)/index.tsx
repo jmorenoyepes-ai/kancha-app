@@ -44,15 +44,15 @@ export default function Home() {
 
         <View style={[st.pad, { marginTop: S.lg }]}>
           <Animated.View entering={reduced ? undefined : enter(0)}>
-            <Eyebrow>Hecho para la cancha</Eyebrow>
+            <Eyebrow>Tienda oficial · Envíos a toda Colombia</Eyebrow>
           </Animated.View>
           <Animated.View entering={reduced ? undefined : enter(1)}>
-            <Display size={56} style={{ marginTop: S.sm }}>
-              Juega en serio desde el celular
+            <Display size={46} style={{ marginTop: S.sm }}>
+              Equipamiento de fútbol diseñado en Medellín
             </Display>
           </Animated.View>
           <Animated.View entering={reduced ? undefined : enter(2)}>
-            <T style={[st.muted, { marginTop: S.sm, fontSize: 16, lineHeight: 24 }]}>Guayos, camisetas y balones con envío a toda Colombia. Y dos juegos 3D que regalan cupones de verdad.</T>
+            <T style={[st.muted, { marginTop: S.sm, fontSize: 16, lineHeight: 24 }]}>Camisetas, guayos y balones de marca propia. Personaliza tu camiseta y gana cupones de descuento en nuestros juegos.</T>
           </Animated.View>
           <Animated.View entering={reduced ? undefined : enter(3)} style={{ flexDirection: "row", gap: S.sm, marginTop: S.lg }}>
             <Button label="Ver la tienda" onPress={() => router.navigate("/tienda")} />
