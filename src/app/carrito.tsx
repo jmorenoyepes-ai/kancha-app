@@ -5,13 +5,17 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeOut, LinearTransition } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Display, PressableScale, T } from "@/components/ui";
+import { useAuth } from "@/lib/auth";
 import { FREE_SHIPPING_FROM, shippingFor, useCart } from "@/lib/cart";
+import { useStock } from "@/lib/useStock";
 import { formatCOP } from "@/lib/format";
 import { C, F, R, S } from "@/theme";
 
 export default function Carrito() {
   const insets = useSafeAreaInsets();
   const cart = useCart();
+  const { me } = useAuth();
+  const { problem, canAdd, blocked } = useStock(cart.lines);
   const shipping = shippingFor(cart.subtotal);
   const missing = FREE_SHIPPING_FROM - cart.subtotal;
 
@@ -55,14 +59,19 @@ export default function Carrito() {
                   {[l.custom.name, l.custom.number && `#${l.custom.number}`].filter(Boolean).join(" ")}
                 </T>
               ) : null}
+              {problem(l) ? (
+                <T style={{ color: C.danger, fontSize: 12, fontFamily: F.semibold }} accessibilityLiveRegion="polite">
+                  {problem(l)}
+                </T>
+              ) : null}
               <View style={st.row}>
                 <View style={st.stepper}>
                   <PressableScale accessibilityLabel="Quitar uno" onPress={() => { cart.setQty(l.key, l.qty - 1); Haptics.selectionAsync(); }} style={st.step} disabled={l.qty <= 1}>
                     <T style={{ fontSize: 18, opacity: l.qty <= 1 ? 0.35 : 1 }}>−</T>
                   </PressableScale>
                   <T style={{ minWidth: 22, textAlign: "center", fontFamily: F.semibold }}>{l.qty}</T>
-                  <PressableScale accessibilityLabel="Agregar uno" onPress={() => { cart.setQty(l.key, l.qty + 1); Haptics.selectionAsync(); }} style={st.step}>
-                    <T style={{ fontSize: 18 }}>+</T>
+                  <PressableScale accessibilityLabel="Agregar uno" onPress={() => { cart.setQty(l.key, l.qty + 1); Haptics.selectionAsync(); }} style={st.step} disabled={!canAdd(l)}>
+                    <T style={{ fontSize: 18, opacity: canAdd(l) ? 1 : 0.35 }}>+</T>
                   </PressableScale>
                 </View>
                 <T style={{ fontFamily: F.bold }}>{formatCOP(l.price * l.qty)}</T>
@@ -79,7 +88,13 @@ export default function Carrito() {
         <Row label="Subtotal" value={formatCOP(cart.subtotal)} />
         <Row label="Envío" value={shipping ? formatCOP(shipping) : "Gratis"} />
         <Row label="Total" value={formatCOP(cart.subtotal + shipping)} strong />
-        <Button label="Ir a pagar" style={{ marginTop: S.sm }} onPress={() => router.push("/checkout")} />
+        {blocked ? <T style={{ color: C.chalk2, fontSize: 13, marginTop: S.sm }}>Revisa los productos marcados en rojo para poder pagar.</T> : null}
+        <Button
+          label={me ? "Ir a pagar" : "Ingresar y pagar"}
+          style={{ marginTop: S.sm }}
+          disabled={blocked}
+          onPress={() => (me ? router.push("/checkout") : router.push({ pathname: "/ingresar", params: { volver: "checkout" } }))}
+        />
       </View>
     </View>
   );
